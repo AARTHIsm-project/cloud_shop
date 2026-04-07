@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>2026 Event Calendar</title>
+
+    <style>
+        /* RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Segoe UI;
+        }
+
+        /* BACKGROUND */
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #6a00ff, #a100ff, #3f0071);
+        }
+
+        /* CARD */
+        .container {
+            background: white;
+            width: 420px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            background: #7b2cbf;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* DAYS */
+        .days {
+            display: grid;/* sun , mon , tue ... sat*/
+            grid-template-columns: repeat(7, 1fr);/* sunday , monday .......... Sat*/
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* DATES */
+        .dates {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);/* 1,2,3,4 ..... 31*/
+            gap: 6px;
+        }
+
+        .date {
+            padding: 10px;
+            background: #eee;
+            text-align: center;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .date:hover {
+            background: #7b2cbf;
+            color: white;
+        }
+
+        .event {
+            background: #ff0000;
+            color: white;
+        }
+
+        /* EVENT BOX */
+        .event-box {
+            margin-top: 20px;
+            padding: 12px;
+            background: #f3f3f3;
+            border-radius: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .add-btn {
+            margin-top: 8px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Event Calendar</h2>
+
+        <div class="header">
+            <button onclick="prevMonth()">◀️</button>
+            <h3 id="monthYear">     </h3>
+            <button onclick="nextMonth()">▶️</button>
+        </div>
+
+        <div class="days">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+        </div>
+
+        <div class="dates" id="dates">   </div>
+
+        <div class="event-box">
+
+            <h3>Event Details</h3>
+            <p id="eventText">Click a date!!!
+            </p>
+
+            <input type="text" id="eventInput" placeholder="Add new event">
+            <button class="add-btn" onclick="addEvent()">Add Event</button>
+
+        </div>
+
+    </div>
+
+    <script>
+      
+        let year = 2026;// cURRENT YEAR
+        let month = 0; // current month 0  jan 0 -> feb 1 -> ... dec 11
+        let selectedDay= null;
+
+       /// dom 
+        let datesContainer = document.getElementById("dates");
+        let monthYear = document.getElementById("monthYear");
+        let eventText = document.getElementById("eventText");
+
+        
+        let events = JSON.parse(localStorage.getItem("events")) || {};
+
+        let months = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+        // months [0] = jan
+        function renderCalendar() {
+
+            datesContainer.innerHTML = "";
+            //  display month & year
+            monthYear.innerText = months[month] + " " + year; //March 2026
+            let firstDay = new Date(year, month, 1).getDay();
+            //                      2026, jan  , 1.  thurs
+                                    //2026 feb , 1 , sunday 
+            let totalDays = new Date(year, month + 1, 0).getDate();
+                                    // 2026 jan +1 31
+                                    // feb 28
+
+        
+
+            for (let i = 0; i < firstDay; i++) {  // first day blank space 
+                let blank = document.createElement("div");
+                datesContainer.appendChild(blank);
+            }
+
+           
+
+            for (let day = 1; day <= totalDays; day++) {
+
+                let div = document.createElement("div");
+                div.classList.add("date");
+                div.innerText = day;
+
+                let key = `${year}-${month}-${day}`;  // 2026 - 03-16
+
+                if (events[key]) {
+                    div.classList.add("event");
+                }
+
+                div.onclick = function () {
+
+                    selectedDay = day;
+                   
+                    if (events[key]) {
+                        eventText.innerText = "Event " + day + " : " + events[key]; 
+                        // Date 16 : BRU FN FRONT END SESSSION
+                    }
+                  
+                    else {
+                        eventText.innerText = "No events yet";
+                    }
+
+                };
+
+                datesContainer.appendChild(div);
+
+            }
+
+        }
+
+       
+
+        function addEvent() {
+
+            let text = document.getElementById("eventInput").value;//mom's birthday
+
+            if (!selectedDay) {
+                alert("Select a date first");
+                return;
+            }
+
+            let key = `${year}-${month}-${selectedDay}`;// 2026 - 03-29
+
+            events[key] = text;
+
+            localStorage.setItem("events", JSON.stringify(events));
+
+            document.getElementById("eventInput").value = "";
+
+            renderCalendar();
+
+            eventText.innerText = "Event Saved ✔";
+
+        }
+
+        
+
+        function nextMonth() {
+
+            month++;
+
+            if (month > 11) {//dec
+                month = 0;// jan
+            }
+
+            renderCalendar();
+
+        }
+
+        function prevMonth() {
+
+            month--;  
+
+            if (month < 0) {
+                month = 11;// dec
+            }
+
+            renderCalendar();
+
+        }
+
+        renderCalendar();// ui update and load 
+
+    </script>
+
+</body>
+
+</html>

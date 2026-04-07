@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Dashboard</title>
+
+    <!-- Chart JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- CSS File -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Mobile Responsive -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <h2>Admin</h2>
+
+        <a href="#" onclick="showDashboard()">Dashboard</a>
+        <a href="#" onclick="showStudents()">Student Form</a>
+        <a href="#">Courses</a>
+        <a href="#">Attendance</a>
+        <a href="#" onclick="showQuiz()">Quiz</a>
+        <a href="#" onclick="showAnnouncement()">Announcement</a>
+        <a href="#" onclick="showNews()">News Feed</a>
+        <a href="#" onclick="showFAQ()">FAQ</a>
+        <a href="#">Exams</a>
+        <a href="#">Fees</a>
+        <a href="#">Settings</a>
+        <a href="#">Logout</a>
+
+    </div>
+
+
+    <!-- MAIN SECTION -->
+    <div class="main">
+
+
+        <!-- HEADER -->
+        <div class="header">
+
+            <h2 id="title">Cloud College Admin Portal</h2>
+
+            <!-- Menu Button -->
+            <span class="menu-btn" onclick="toggleSidebar()">☰</span>
+
+
+            <!-- WEATHER -->
+            <div class="weather" onclick="toggleWeather(event)">
+
+                ⛈️
+                <div class="weather-box" id="weatherBox" onclick="event.stopPropagation()">
+                    <h4>Weather</h4>
+                    <input type="text" id="cityInput" placeholder="Enter City">
+                    <button onclick="getWeather()">Search</button>
+                    <div id="weatherResult">
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- THEME -->
+            <button onclick="toggleTheme()" id="themeBtn">🌛</button>
+
+
+
+            <!-- NOTIFICATION -->
+            <div class="bell" onclick="toggleNotification()">
+
+                🔔
+                <span class="count" id="count">0</span>
+
+                <div class="notification-box" id="box">
+
+                    <h4>Notifications</h4>
+
+                    <ul id="notifyList"></ul>
+
+                    <audio id="notifySound" src="notify.mp3"></audio>
+
+                </div>
+
+            </div>
+
+        </div>
+        <!-- HEADER END -->
+
+
+
+        <!-- CONTENT -->
+        <div class="content">
+
+
+            <!-- DASHBOARD -->
+            <div id="dashboardSection">
+
+                <h3>Latest Announcement</h3>
+
+                <div id="announcementDisplay"></div>
+
+
+                <h3>Analytics Dashboard</h3>
+
+                <div class="card-container">
+
+                    <div class="dash-card">
+                        <h4>Total Students</h4>
+                        <h2 id="studentsCount">0</h2>
+                    </div>
+
+                    <div class="dash-card">
+                        <h4>Total Courses</h4>
+                        <h2 id="coursesCount">0</h2>
+                    </div>
+
+                    <div class="dash-card">
+                        <h4>Revenue</h4>
+                        <h2 id="revenueCount">₹0</h2>
+                    </div>
+
+                </div>
+
+
+                <br>
+
+                <h4>Course Distribution</h4>
+                <canvas id="pieChart"></canvas>
+
+
+                <br>
+
+                <h4>Student Growth</h4>
+                <canvas id="lineChart"></canvas>
+
+            </div>
+
+
+
+            <!-- STUDENT REGISTRATION -->
+            <div id="registerSection" style="display:none;">
+
+                <div class="success" id="successMsg">
+                    Student Register Successfully
+                </div>
+
+
+                <div class="card">
+
+                    <h3>Student Registration</h3>
+
+
+                    <input type="text" id="name" placeholder="Full Name">
+                    <div class="error" id="nameError"></div>
+
+
+                    <input type="email" id="email" placeholder="Email">
+                    <div class="error" id="emailError"></div>
+
+
+                    <input type="text" id="phone" placeholder="Phone">
+                    <div class="error" id="phoneError"></div>
+
+
+                    <select id="course">
+
+                        <option value="" disabled selected>
+                            Select Course
+                        </option>
+
+                        <option>BCA</option>
+                        <option>BSc</option>
+                        <option>MCA</option>
+                        <option>BSC IT</option>
+                        <option>BSC AIDS</option>
+
+                    </select>
+
+                    <div class="error" id="courseError"></div>
+
+
+                    <input type="date" id="date">
+                    <div class="error" id="dateError"></div>
+
+
+                    <button onclick="addStudent()">
+                        Register
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- STUDENT TABLE -->
+            <div class="table-section" id="tableSection" style="display:none;">
+
+                <h3>Student List</h3>
+
+                <input type="text"
+                       id="search"
+                       placeholder="Search Student data"
+                       onkeyup="searchStudent()">
+
+
+                <table id="table">
+
+                    <tr>
+
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Course</th>
+                        <th>Date</th>
+
+                    </tr>
+
+                </table>
+
+            </div>
+
+
+
+            <!-- NEWS SECTION -->
+            <div id="newsSection" style="display:none;">
+
+                <h3>College News Feed</h3>
+
+                <div class="card">
+
+                    <input type="text" id="newsTitle" placeholder="News Title">
+
+                    <textarea id="newsDesc" placeholder="News Description"></textarea>
+
+                    <input type="file" id="newsImage">
+
+                    <button onclick="addNews()">Post News</button>
+
+                </div>
+
+
+                <hr>
+
+                <div id="newsList"></div>
+
+            </div>
+
+
+
+            <!-- FAQ SECTION -->
+            <div id="faqSection" style="display:none;">
+
+                <h3>Frequently Asked Questions</h3>
+
+                <div class="faq">
+
+
+                    <div class="faq-item">
+
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            What is Cloud College Portal?
+                        </div>
+
+                        <div class="faq-answer">
+                            Cloud College Portal is used to manage students, courses, exams, and analytics.
+                        </div>
+
+                    </div>
+
+
+                      <!---2nd -->
+                    <div class="faq-item">
+
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            How to register student?
+                        </div>
+
+                        <div class="faq-answer">
+                            Go to Student Form and fill student details.
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="faq-item">
+
+                        <div class="faq-question" onclick="toggleFAQ(this)">
+                            How to check analytics?
+                        </div>
+
+                        <div class="faq-answer">
+                            Go to Dashboard to view charts and reports.
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- QUIZ SECTION -->
+            <div id="quizSection" style="display:none;">
+
+                <h3>Online Quiz</h3>
+
+                <div class="card">
+
+                    <h4 id="question">    </h4>
+
+                    <div id="options">     </div>
+
+                    <button onclick="nextQuestion()">Next</button>
+
+                    <h4 id="quizScore">      </h4>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ANNOUNCEMENT SECTION -->
+            <div id="announcementSection" style="display:none;">
+
+                <h3>Post Announcement</h3>
+
+                <div class="card">
+
+                    <input type="text"
+                           id="announceTitle"
+                           placeholder="Enter Announcement Title">
+
+
+                    <br><br>
+
+
+                    <input type="file"
+                           id="announceImage"
+                           accept="image/*"
+                           onchange="previewAnnouncement()">
+
+
+                    <br><br>
+
+
+                    <img id="announcePreview"
+                         style="width:100%; display:none; border-radius:10px;">
+
+
+                    <br><br>
+
+
+                    <button onclick="postAnnouncement()">
+                        Post Announcement
+                    </button>
+
+
+                    <p id="announceMsg"></p>
+
+                </div>
+
+            </div>
+
+
+        </div>
+        <!-- CONTENT END -->
+
+
+
+    </div>
+    <!-- MAIN END -->
+
+
+
+
+    <!-- CHAT ICON -->
+    <div id="chatIcon" onclick="toggleChatBox()">
+        🤖
+    </div>
+
+
+
+    <!-- CHAT BOX -->
+    <div id="chatPopup">
+
+        <div class="chat-header">
+
+            Live Chat
+
+            <span onclick="toggleChatBox()" style="cursor:pointer;">
+                ✖
+            </span>
+
+        </div>
+        <div class="chat-body" id="chatBody">   </div>
+        <div class="chat-footer">
+
+            <input type="text"
+                   id="chatInput"
+                   placeholder="Type message..."
+                   onkeypress="handleKey(event)">
+
+            <button onclick="sendMessage()">
+                Send
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+
+</body>
+
+</html>

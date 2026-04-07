@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Advanced Multi Step Form</title>
+    <link rel="stylesheet" href="style.css">
+    
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Register Account</h2>
+
+        <div class="progressbar">
+            <div class="progress" id="progress"></div>
+
+            <div class="circle active">1</div>
+            <div class="circle">2</div>
+            <div class="circle">3</div>
+        </div>
+
+        <form id="form">
+
+            <!-- Step 1 -->
+
+            <div class="step active">
+
+                <div class="input-group">
+                    <input type="text" id="name" required>
+                    <label>Name</label>
+                    <p class="error" id="nameError">       </p>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" id="email" required>
+                    <label>Email</label>
+                    <p class="error" id="emailError">   </p>
+                </div>
+
+                <div class="buttons">
+                    <button type="button" class="next" onclick="nextStep(1)">Next</button>
+                </div>
+
+            </div>
+
+            <!-- Step 2 -->
+
+            <div class="step">
+
+                <div class="input-group">
+                    <input type="text" id="phone" required>
+                    <label>Phone</label>
+                    <p class="error" id="phoneError"></p>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="city" required>
+                    <label>City</label>
+                    <p class="error" id="cityError">         </p>
+                </div>
+
+                <div class="buttons">
+                    <button type="button" class="back" onclick="prevStep()">Back</button>
+                    <button type="button" class="next" onclick="nextStep(2)">Next</button>
+                </div>
+
+            </div>
+
+            <!-- Step 3 -->
+
+            <div class="step">
+
+                <div class="input-group">
+                    <input type="password" id="password" required>
+                    <label>Password</label>
+                    <p class="error" id="passError"></p>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="confirm" required>
+                    <label>Confirm Password</label>
+                    <p class="error" id="confirmError"></p>
+                </div>
+
+                <div class="buttons">
+                    <button type="button" class="back" onclick="prevStep()">Back</button>
+                    <button type="submit" class="submit">Submit</button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <script src="script.js">
+
+        
+
+    </script>
+
+</body>
+
+</html>

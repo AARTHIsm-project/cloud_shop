@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Advanced Profile Editor</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        .container {
+            background: #1e293b;
+            padding: 30px;
+            width: 350px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #a78bfa;
+        }
+
+        img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #7c3aed;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: #7c3aed;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5b21b6;
+        }
+
+        .view {
+            text-align: left;
+            margin-top: 10px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>User Profile</h2>
+
+        <img id="profilePic" src="">
+
+        <input type="file" id="uploadPic">
+
+        <input type="text" id="name" placeholder="Enter Name">
+        <input type="email" id="email" placeholder="Enter Email">
+        <input type="text" id="phone" placeholder="Enter Phone">
+
+        <button onclick="editProfile()">Edit</button>
+        <button onclick="saveProfile()">Save Profile</button>
+        <button onclick="viewProfile()">View Profile</button>
+
+        <div class="view" id="viewBox">    </div>
+
+    </div>
+
+
+    <script>
+
+        // Disable inputs initially
+        setEditMode(false);
+
+
+        // =========================
+        // LOAD SAVED PROFILE
+        // =========================
+
+        window.onload = function () {
+
+            let data = JSON.parse(localStorage.getItem("profile"));
+
+            if (data) {
+
+                document.getElementById("name").value = data.name;
+                document.getElementById("email").value = data.email;
+                document.getElementById("phone").value = data.phone;
+
+                if (data.image) {
+                    document.getElementById("profilePic").src = data.image;
+                }
+
+            }
+
+        }
+
+
+        // =========================
+        // EDIT MODE CONTROL
+        // =========================
+
+        function setEditMode(status) {
+            // status true --> enable 
+            // status false ---> disable
+
+            document.getElementById("name").disabled = !status;
+            document.getElementById("email").disabled = !status;
+            document.getElementById("phone").disabled = !status;
+            document.getElementById("uploadPic").disabled = !status;
+
+        }
+
+
+        // Enable editing
+        function editProfile() {
+
+            setEditMode(true);
+
+        }
+
+
+        // =========================
+        // IMAGE UPLOAD
+        // =========================
+
+        document.getElementById("uploadPic").addEventListener("change", function () {
+
+            let reader = new FileReader();// image file read
+
+            reader.onload = function () { //run after read complete
+
+                document.getElementById("profilePic").src = reader.result;// image preview
+
+            }
+
+            reader.readAsDataURL(this.files[0]);
+
+        });
+
+
+        // =========================
+        // SAVE PROFILE
+        // =========================
+
+        function saveProfile() {
+
+            let profile = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                image: document.getElementById("profilePic").src
+            };
+
+            localStorage.setItem("profile", JSON.stringify(profile));
+
+            setEditMode(false);
+
+            alert("Profile Updated");
+
+        }
+
+
+        // =========================
+        // VIEW PROFILE
+        // =========================
+
+        function viewProfile() {
+
+            let data = JSON.parse(localStorage.getItem("profile"));
+
+            if (!data) {
+                alert("No profile saved");
+                return;
+            }
+
+            let html = `
+
+<h3>Profile Details</h3>
+
+<img src="${data.image}" width="100">
+
+<p><b>Name:</b> ${data.name}</p>
+<p><b>Email:</b> ${data.email}</p>
+<p><b>Phone:</b> ${data.phone}</p>
+
+`;
+
+            document.getElementById("viewBox").innerHTML = html;
+
+        }
+
+    </script>
+
+</body>
+
+</html>
